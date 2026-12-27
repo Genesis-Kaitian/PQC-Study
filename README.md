@@ -1,7 +1,7 @@
 # PQC-Study
 Post-Quantum Cryptography (PQC) Study Program — PQC 学习项目
 
-**[在 Luma 报名](https://luma.com/qiw3rviw)　·　[创建个人打卡档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?title=%E3%80%90%E5%AD%A6%E4%B9%A0%E6%A1%A3%E6%A1%88%E3%80%91%E6%88%91%E7%9A%84%20PQC%20%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95&body=%E6%88%91%E4%BC%9A%E5%9C%A8%E6%9C%AC%20Issue%20%E4%B8%8B%E6%AF%8F%E5%A4%A9%E5%8F%91%E8%A1%A8%E8%AF%84%E8%AE%BA%EF%BC%8C%E8%AE%B0%E5%BD%95%E5%AD%A6%E4%B9%A0%E8%BF%9B%E5%BA%A6%E3%80%82)　·　[找到我的档案](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me)　·　[按日期查看打卡](CHECKIN.md)**
+**[报名](https://luma.com/qiw3rviw)　·　[创建个人打卡档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?title=%E3%80%90%E5%AD%A6%E4%B9%A0%E6%A1%A3%E6%A1%88%E3%80%91%E6%88%91%E7%9A%84%20PQC%20%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95&body=%E6%88%91%E4%BC%9A%E5%9C%A8%E6%9C%AC%20Issue%20%E4%B8%8B%E6%AF%8F%E5%A4%A9%E5%8F%91%E8%A1%A8%E8%AF%84%E8%AE%BA%EF%BC%8C%E8%AE%B0%E5%BD%95%E5%AD%A6%E4%B9%A0%E8%BF%9B%E5%BA%A6%E3%80%82)　·　[找到我的档案](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me)　·　[按日期查看打卡](CHECKIN.md)**
 
 ## 第一次参加
 
