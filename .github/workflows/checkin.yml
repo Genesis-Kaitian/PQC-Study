@@ -37,8 +37,6 @@ jobs:
           zone = ZoneInfo('Asia/Shanghai')
           today = datetime.now(zone).date()
           start, end = (date.fromisoformat(os.environ[k]) for k in ('START','END'))
-          days = [start + timedelta(days=i) for i in range((end-start).days+1)]
-          assert days
           repo = os.environ['GITHUB_REPOSITORY']
           root = 'https://github.com/' + repo
 
@@ -47,66 +45,82 @@ jobs:
               for page in json.loads(subprocess.check_output(cmd)):
                   yield from page
 
-          journals, authors, records = {}, {}, {}
-          for issue in fetch('?state=all&sort=created&direction=asc&per_page=100'):
-              user = issue.get('user') or {}
-              if 'pull_request' in issue or user.get('type') != 'User':
-                  continue
-              if not issue['title'].strip().startswith('【学习档案】'):
-                  continue
-              uid, num = user['id'], issue['number']
-              journals[num] = uid
-              authors.setdefault(uid, (user['login'], num))
-              records.setdefault(uid, {})
+          issues = list(fetch('?state=all&sort=created&direction=asc&per_page=100'))
+          comments = list(fetch('/comments?per_page=100&sort=created&direction=asc'))
 
-          for c in fetch('/comments?per_page=100&sort=created&direction=asc'):
-              num = int(c['issue_url'].split('/')[-1])
-              uid = journals.get(num)
-              if uid is None or (c.get('user') or {}).get('id') != uid:
-                  continue
-              body = (c.get('body') or '').strip().splitlines()
-              if not body or body[0].strip() != '# 打卡':
-                  continue
-              note = ''.join(''.join(body[1:]).split())
-              if len(note) < 30 and not re.search(r'https?://[^/\s]+', ' '.join(body[1:])):
-                  continue
-              day = datetime.fromisoformat(c['created_at'].replace('Z','+00:00')).astimezone(zone).date()
-              if start <= day <= min(today,end):
-                  records[uid][day] = f"{root}/issues/{num}#issuecomment-{c['id']}"
+          def report(start, end, prefix, heading, board, csv_name, guide):
+              days = [start + timedelta(days=i) for i in range((end-start).days+1)]
+              assert days
+              journals, authors, records = {}, {}, {}
+              for issue in issues:
+                  user = issue.get('user') or {}
+                  if 'pull_request' in issue or user.get('type') != 'User':
+                      continue
+                  if not issue['title'].strip().startswith(prefix):
+                      continue
+                  uid, num = user['id'], issue['number']
+                  journals[num] = uid
+                  authors.setdefault(uid, (user['login'], num))
+                  records.setdefault(uid, {})
 
-          users = sorted(authors, key=lambda u: authors[u][0].lower())
-          def count(d):
-              return sum(d in records[u] for u in users)
-          def cell(u,d):
-              if d in records[u]:
-                  return f'[✅]({records[u][d]})'
-              return '❌' if d < today else '⬜' if d == today else '—'
-          def row(items):
-              return '| ' + ' | '.join(map(str,items)) + ' |'
+              for c in comments:
+                  num = int(c['issue_url'].split('/')[-1])
+                  uid = journals.get(num)
+                  if uid is None or (c.get('user') or {}).get('id') != uid:
+                      continue
+                  body = (c.get('body') or '').strip().splitlines()
+                  if not body or body[0].strip() != '# 打卡':
+                      continue
+                  note = ''.join(''.join(body[1:]).split())
+                  if len(note) < 30 and not re.search(r'https?://[^/\s]+', ' '.join(body[1:])):
+                      continue
+                  day = datetime.fromisoformat(c['created_at'].replace('Z','+00:00')).astimezone(zone).date()
+                  if start <= day <= min(today,end):
+                      records[uid][day] = f"{root}/issues/{num}#issuecomment-{c['id']}"
 
-          status = '尚未开始' if today < start else '已结束' if today > end else f'{today} 已打卡 {count(today)} 人'
-          out = ['# PQC 共学 · 每日打卡', '', f'{start} 至 {end} · 北京时间 · {status}', '',
-                 f'学习档案 **{len(users)}** 人 · [打卡指南](README.md) · [下载统计表](attendance.csv)', '',
-                 '✅ 点击查看笔记　❌ 已过期未打卡　⬜ 今日待打卡　— 未开始', '',
-                 '人数按 GitHub 学习档案统计，未核对 Luma 报名名单。']
-          for i in range(0,len(days),7):
-              week = days[i:i+7]
-              out += ['', f'## 第 {i//7+1} 周', '', row(['学员']+[d.strftime('%m/%d') for d in week]+['本周','总计']), row(['---']*(len(week)+3))]
-              for u in users:
-                  login, num = authors[u]
-                  out.append(row([f'[{login}]({root}/issues/{num})']+[cell(u,d) for d in week]+[sum(d in records[u] for d in week),len(records[u])]))
-              out.append(row(['人数']+[count(d) if d <= today else '—' for d in week]+['','']))
-          Path('CHECKIN.md').write_text('\n'.join(out)+'\n')
-          with open('attendance.csv','w',encoding='utf-8-sig',newline='') as f:
-              writer = csv.writer(f,lineterminator='\n')
-              writer.writerow(['GitHub',*days,'累计天数'])
-              for u in users:
-                  writer.writerow([authors[u][0],*[1 if d in records[u] else 0 if d < today else '' for d in days],len(records[u])])
+              users = sorted(authors, key=lambda u: authors[u][0].lower())
+              def count(d):
+                  return sum(d in records[u] for u in users)
+              def cell(u,d):
+                  if d in records[u]:
+                      return f'[✅]({records[u][d]})'
+                  return '❌' if d < today else '⬜' if d == today else '—'
+              def row(items):
+                  return '| ' + ' | '.join(map(str,items)) + ' |'
+
+              status = '尚未开始' if today < start else '已结束' if today > end else f'{today} 已打卡 {count(today)} 人'
+              out = [heading, '', f'{start} 至 {end} · 北京时间 · {status}', '',
+                     f'学习档案 **{len(users)}** 人 · [打卡指南](README.md) · [下载统计表]({csv_name})', '',
+                     '✅ 点击查看笔记　❌ 已过期未打卡　⬜ 今日待打卡　— 未开始', '',
+                     guide]
+              for i in range(0,len(days),7):
+                  week = days[i:i+7]
+                  out += ['', f'## 第 {i//7+1} 周', '', row(['学员']+[d.strftime('%m/%d') for d in week]+['本周','总计']), row(['---']*(len(week)+3))]
+                  for u in users:
+                      login, num = authors[u]
+                      out.append(row([f'[{login}]({root}/issues/{num})']+[cell(u,d) for d in week]+[sum(d in records[u] for d in week),len(records[u])]))
+                  out.append(row(['人数']+[count(d) if d <= today else '—' for d in week]+['','']))
+              Path(board).write_text('\n'.join(out)+'\n')
+              with open(csv_name,'w',encoding='utf-8-sig',newline='') as f:
+                  writer = csv.writer(f,lineterminator='\n')
+                  writer.writerow(['GitHub',*days,'累计天数'])
+                  for u in users:
+                      writer.writerow([authors[u][0],*[1 if d in records[u] else 0 if d < today else '' for d in days],len(records[u])])
+
+          report(start, end, '【学习档案】', '# PQC 共学 · 每日打卡',
+                 'CHECKIN.md', 'attendance.csv', '')
+          if today < start:
+              guide = ('[创建测试档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?title=%E3%80%90%E6%B5%8B%E8%AF%95%E6%A1%A3%E6%A1%88%E3%80%91%E6%89%93%E5%8D%A1%E6%B5%8B%E8%AF%95&body=%E8%AF%B7%E5%9C%A8%E4%B8%8B%E6%96%B9%E6%96%B0%E5%A2%9E%E8%AF%84%E8%AE%BA%E8%BF%9B%E8%A1%8C%E6%89%93%E5%8D%A1%E6%B5%8B%E8%AF%95%E3%80%82%E6%9C%AC%E6%A1%A3%E6%A1%88%E4%B8%8D%E8%AE%A1%E5%85%A5%E6%AD%A3%E5%BC%8F%E7%BB%9F%E8%AE%A1%E3%80%82) · [正式看板](CHECKIN.md)'
+                       '\n\n在自己的【测试档案】下新增评论，首行单独写 `# 打卡`，下一行写至少 30 个非空白字符或笔记链接。测试记录公开，仅计入本表。')
+          else:
+              guide = '测试已结束，请使用【学习档案】打卡。 [进入正式看板](CHECKIN.md)'
+          report(date(2026, 12, 27), start - timedelta(days=1), '【测试档案】',
+                 '# PQC 共学 · 测试模式', 'TEST-CHECKIN.md', 'test-attendance.csv', guide)
       - name: Publish changed reports
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add CHECKIN.md attendance.csv
+          git add CHECKIN.md attendance.csv TEST-CHECKIN.md test-attendance.csv
           git diff --cached --quiet && exit 0
           git commit -m '更新 PQC 每日打卡统计'
           git pull --rebase origin main
