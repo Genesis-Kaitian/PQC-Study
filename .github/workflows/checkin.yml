@@ -29,7 +29,7 @@ jobs:
           END: '2027-03-10'
         shell: python
         run: |
-          import csv, json, os, re, subprocess
+          import csv, json, os, subprocess
           from datetime import date, datetime, timedelta
           from pathlib import Path
           from zoneinfo import ZoneInfo
@@ -71,9 +71,6 @@ jobs:
                   body = (c.get('body') or '').strip().splitlines()
                   if not body or body[0].strip() != '# 打卡':
                       continue
-                  note = ''.join(''.join(body[1:]).split())
-                  if len(note) < 30 and not re.search(r'https?://[^/\s]+', ' '.join(body[1:])):
-                      continue
                   day = datetime.fromisoformat(c['created_at'].replace('Z','+00:00')).astimezone(zone).date()
                   if start <= day <= min(today,end):
                       records[uid][day] = f"{root}/issues/{num}#issuecomment-{c['id']}"
@@ -111,7 +108,7 @@ jobs:
                  'CHECKIN.md', 'attendance.csv', '')
           if today < start:
               guide = ('[创建测试档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?title=%E3%80%90%E6%B5%8B%E8%AF%95%E6%A1%A3%E6%A1%88%E3%80%91%E6%89%93%E5%8D%A1%E6%B5%8B%E8%AF%95&body=%E8%AF%B7%E5%9C%A8%E4%B8%8B%E6%96%B9%E6%96%B0%E5%A2%9E%E8%AF%84%E8%AE%BA%E8%BF%9B%E8%A1%8C%E6%89%93%E5%8D%A1%E6%B5%8B%E8%AF%95%E3%80%82%E6%9C%AC%E6%A1%A3%E6%A1%88%E4%B8%8D%E8%AE%A1%E5%85%A5%E6%AD%A3%E5%BC%8F%E7%BB%9F%E8%AE%A1%E3%80%82) · [正式看板](CHECKIN.md)'
-                       '\n\n在自己的【测试档案】下新增评论，首行单独写 `# 打卡`，下一行写至少 30 个非空白字符或笔记链接。测试记录公开，仅计入本表。')
+                       '\n\n在自己的【测试档案】下新增评论，首行单独写 `# 打卡` 即可打卡。笔记选填，字数不限。测试记录公开，仅计入本表。')
           else:
               guide = '测试已结束，请使用【学习档案】打卡。 [进入正式看板](CHECKIN.md)'
           report(date(2026, 12, 27), start - timedelta(days=1), '【测试档案】',
