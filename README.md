@@ -1,13 +1,13 @@
 # PQC-Study
 Post-Quantum Cryptography (PQC) Study Program — PQC 学习项目
 
-**[报名](https://luma.com/qiw3rviw)　·　[创建个人打卡档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?title=%E3%80%90%E5%AD%A6%E4%B9%A0%E6%A1%A3%E6%A1%88%E3%80%91%E6%88%91%E7%9A%84%20PQC%20%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95&body=%E6%88%91%E4%BC%9A%E5%9C%A8%E6%9C%AC%20Issue%20%E4%B8%8B%E6%AF%8F%E5%A4%A9%E5%8F%91%E8%A1%A8%E8%AF%84%E8%AE%BA%EF%BC%8C%E8%AE%B0%E5%BD%95%E5%AD%A6%E4%B9%A0%E8%BF%9B%E5%BA%A6%E3%80%82)　·　[找到我的档案](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me)　·　[按日期查看打卡](CHECKIN.md)**
+**[报名](https://luma.com/qiw3rviw)　·　[创建个人打卡档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?template=study.yml)　·　[找到我的档案](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me)　·　[按日期查看打卡](CHECKIN.md)**
 
 ## 第一次参加
 
 1. 在 Luma 完成报名。GitHub 仅用于公开记录学习进度，两个平台的名单不会自动同步。
-2. 点击「创建个人打卡档案」，保留标题开头的 **【学习档案】**，可将后半段改成昵称。提交一次即可，建议收藏这个 Issue。
-3. 每天在自己的 Issue 下新增一条评论。第一行单独写 `# 打卡`，下一行开始写学习笔记。
+2. 点击「创建个人打卡档案」，保留标题中的 **【学习档案】**，将「你的昵称」换成自己的昵称。填写表单后提交一次，收藏这个 Issue。已有正式档案的同学无需重建。
+3. 每天在同一个 Issue 下点击 **Add a comment** 新增评论，首行单独写 `# 打卡` 即可。下一行可附笔记，字数不限。编辑档案正文不会计入打卡。
 
 ## 每日评论示例
 
