@@ -1,0 +1,113 @@
+name: PQC attendance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/checkin.yml']
+  schedule:
+    - cron: '7 16 * * *'
+  issues:
+    types: [opened, edited, deleted, reopened, closed]
+  issue_comment:
+    types: [created, edited, deleted]
+permissions:
+  contents: write
+  issues: read
+concurrency: pqc-attendance
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build attendance from public study journals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: '2027-01-10'
+          END: '2027-03-10'
+        shell: python
+        run: |
+          import csv, json, os, re, subprocess
+          from datetime import date, datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          zone = ZoneInfo('Asia/Shanghai')
+          today = datetime.now(zone).date()
+          start, end = (date.fromisoformat(os.environ[k]) for k in ('START','END'))
+          days = [start + timedelta(days=i) for i in range((end-start).days+1)]
+          assert days
+          repo = os.environ['GITHUB_REPOSITORY']
+          root = 'https://github.com/' + repo
+
+          def fetch(path):
+              cmd = ['gh','api','--paginate','--slurp','repos/'+repo+'/issues'+path]
+              for page in json.loads(subprocess.check_output(cmd)):
+                  yield from page
+
+          journals, authors, records = {}, {}, {}
+          for issue in fetch('?state=all&sort=created&direction=asc&per_page=100'):
+              user = issue.get('user') or {}
+              if 'pull_request' in issue or user.get('type') != 'User':
+                  continue
+              if not issue['title'].strip().startswith('【学习档案】'):
+                  continue
+              uid, num = user['id'], issue['number']
+              journals[num] = uid
+              authors.setdefault(uid, (user['login'], num))
+              records.setdefault(uid, {})
+
+          for c in fetch('/comments?per_page=100&sort=created&direction=asc'):
+              num = int(c['issue_url'].split('/')[-1])
+              uid = journals.get(num)
+              if uid is None or (c.get('user') or {}).get('id') != uid:
+                  continue
+              body = (c.get('body') or '').strip().splitlines()
+              if not body or body[0].strip() != '# 打卡':
+                  continue
+              note = ''.join(''.join(body[1:]).split())
+              if len(note) < 30 and not re.search(r'https?://[^/\s]+', ' '.join(body[1:])):
+                  continue
+              day = datetime.fromisoformat(c['created_at'].replace('Z','+00:00')).astimezone(zone).date()
+              if start <= day <= min(today,end):
+                  records[uid][day] = f"{root}/issues/{num}#issuecomment-{c['id']}"
+
+          users = sorted(authors, key=lambda u: authors[u][0].lower())
+          def count(d):
+              return sum(d in records[u] for u in users)
+          def cell(u,d):
+              if d in records[u]:
+                  return f'[✅]({records[u][d]})'
+              return '❌' if d < today else '⬜' if d == today else '—'
+          def row(items):
+              return '| ' + ' | '.join(map(str,items)) + ' |'
+
+          status = '尚未开始' if today < start else '已结束' if today > end else f'{today} 已打卡 {count(today)} 人'
+          out = ['# PQC 共学 · 每日打卡', '', f'{start} 至 {end} · 北京时间 · {status}', '',
+                 f'学习档案 **{len(users)}** 人 · [打卡指南](README.md) · [下载统计表](attendance.csv)', '',
+                 '✅ 点击查看笔记　❌ 已过期未打卡　⬜ 今日待打卡　— 未开始', '',
+                 '人数按 GitHub 学习档案统计，未核对 Luma 报名名单。']
+          for i in range(0,len(days),7):
+              week = days[i:i+7]
+              out += ['', f'## 第 {i//7+1} 周', '', row(['学员']+[d.strftime('%m/%d') for d in week]+['本周','总计']), row(['---']*(len(week)+3))]
+              for u in users:
+                  login, num = authors[u]
+                  out.append(row([f'[{login}]({root}/issues/{num})']+[cell(u,d) for d in week]+[sum(d in records[u] for d in week),len(records[u])]))
+              out.append(row(['人数']+[count(d) if d <= today else '—' for d in week]+['','']))
+          Path('CHECKIN.md').write_text('\n'.join(out)+'\n')
+          with open('attendance.csv','w',encoding='utf-8-sig',newline='') as f:
+              writer = csv.writer(f,lineterminator='\n')
+              writer.writerow(['GitHub',*days,'累计天数'])
+              for u in users:
+                  writer.writerow([authors[u][0],*[1 if d in records[u] else 0 if d < today else '' for d in days],len(records[u])])
+      - name: Publish changed reports
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHECKIN.md attendance.csv
+          git diff --cached --quiet && exit 0
+          git commit -m '更新 PQC 每日打卡统计'
+          git pull --rebase origin main
+          git push origin HEAD:main
