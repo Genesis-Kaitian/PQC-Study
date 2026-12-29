@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime, timedelta
+from datetime import datetime
 from io import StringIO
 from pathlib import Path
 import re
@@ -198,19 +198,21 @@ class Views(unittest.TestCase):
         self.assertIn("#issuecomment-12", result["reports/people/42.md"])
         self.assertNotIn("#issuecomment-11", result["reports/people/42.md"])
 
-    def test_batch_gate(self):
-        current = datetime(2027, 1, 11, 10, tzinfo=ZONE)
-        recent = current - timedelta(minutes=5)
-        bot = "github-actions[bot]"
-        self.assertFalse(should_build("issue_comment", current, recent, bot))
-        self.assertTrue(should_build("schedule", current, current - timedelta(minutes=15), bot))
-        self.assertTrue(should_build("workflow_dispatch", current, recent, bot))
-        self.assertTrue(should_build("push", current, recent, bot))
-        self.assertTrue(should_build("issue_comment", current, recent, "maintainer"))
-        self.assertFalse(should_build("schedule", current + ONE_DAY * 365, current, bot))
-        self.assertTrue(should_build("issue_comment", current + ONE_DAY * 365, current, bot))
-        midnight = current.replace(hour=0)
-        self.assertTrue(should_build("issue_comment", midnight, midnight - timedelta(minutes=1), bot))
+    def test_immediate_checkins(self):
+        for day in (TRIAL_START, START, END):
+            now = datetime(day.year, day.month, day.day, 10, tzinfo=ZONE)
+            for event in ("issues", "issue_comment", "issue_comment"):
+                self.assertTrue(should_build(event, now))
+
+    def test_only_schedule_has_a_date_window(self):
+        for day in (TRIAL_START, START, END + ONE_DAY):
+            now = datetime(day.year, day.month, day.day, tzinfo=ZONE)
+            self.assertTrue(should_build("schedule", now))
+        for day in (TRIAL_START - ONE_DAY, END + 2 * ONE_DAY):
+            now = datetime(day.year, day.month, day.day, tzinfo=ZONE)
+            self.assertFalse(should_build("schedule", now))
+            for event in ("issues", "issue_comment", "push", "workflow_dispatch"):
+                self.assertTrue(should_build(event, now))
 
 
 if __name__ == "__main__":
