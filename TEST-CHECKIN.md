@@ -1,6 +1,6 @@
 # PQC 共学 · 测试模式
 
-2026-12-27 至 2027-01-09 · 北京时间 · 2026-12-28 已打卡 0 人
+2026-12-27 至 2027-01-09 · 北京时间 · 2026-12-29 已打卡 0 人
 
 学习档案 **1** 人 · [打卡指南](README.md) · [下载统计表](test-attendance.csv)
 
@@ -14,8 +14,8 @@
 
 | 学员 | 12/27 | 12/28 | 12/29 | 12/30 | 12/31 | 01/01 | 01/02 | 本周 | 总计 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [JintolChan](https://github.com/Genesis-Kaitian/PQC-Study/issues/5) | [✅](https://github.com/Genesis-Kaitian/PQC-Study/issues/5#issuecomment-8120488217) | ⬜ | — | — | — | — | — | 1 | 1 |
-| 人数 | 1 | 0 | — | — | — | — | — |  |  |
+| [JintolChan](https://github.com/Genesis-Kaitian/PQC-Study/issues/5) | [✅](https://github.com/Genesis-Kaitian/PQC-Study/issues/5#issuecomment-8120488217) | ❌ | ⬜ | — | — | — | — | 1 | 1 |
+| 人数 | 1 | 0 | 0 | — | — | — | — |  |  |
 
 ## 第 2 周
 
