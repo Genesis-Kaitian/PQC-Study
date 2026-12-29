@@ -73,7 +73,7 @@
 
 ## 同步、限额和排查
 
-1. [工作流](workflows/checkin.yml)监听建档、本人评论、更正和心愿状态等事件。在体验和正式期间按每小时第 7、22、37、52 分钟安排检查，覆盖同学新留言和表情变化。GitHub 调度可能延迟。机器人最近一次提交后 12 分钟内合并刷新请求，跨北京时间午夜、手动运行和相关代码更新可以直接重算。结营次日后不再周期刷新，仅修改表情时需要维护者手动重算。
+1. [工作流](workflows/checkin.yml)监听建档、本人评论、更正和心愿状态等事件。在体验和正式期间按每小时第 7、22、37、52 分钟安排检查，覆盖同学新留言和表情变化。GitHub 调度可能延迟。测试和正式档案的建档、本人打卡都会立即触发统计，无冷却时间。两种模式共用一个并发组，正在运行的任务会完成，排队的任务只保留最新一次。每次从 GitHub 重新读取全部档案和评论，因此合并排队任务仍会统计期间的打卡。定时任务负责补算遗漏和同步互动。结营次日后不再周期刷新，仅修改表情时需要维护者手动重算。
 2. 运行先通过单元测试，再用 GitHub CLI 分页读取 Issues 和评论。有表情的笔记才会用[批量读取脚本](scripts/reactions.py)查询账号和时间，每批最多 100 条笔记，单篇超过 100 个表情时继续翻页。事件触发的常规更新会先估计剩余 [REST](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) 和 [GraphQL](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api) 额度，余额偏低会记录提示并沿用上一版。估算不保证能避开所有限流。
 3. 所有页面从同一轮读取生成。分页报错、返回残缺或日程配置无效时不执行发布步骤。无变化则无新提交。遇到失败请查看日志，等限额恢复或修正配置后重跑。发生 Git 冲突时先检查主分支，切勿强推。
 4. 漏记先查档案标题前缀、本人账号、评论首行、北京时间和运行记录。刚建档时[按当前用户搜索](https://docs.github.com/zh/search-github/searching-on-github/searching-issues-and-pull-requests)可能暂时无结果。可以直接收藏个人 Issue 或从[学员目录](../reports/people/README.md)找到原帖。
