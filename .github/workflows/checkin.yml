@@ -3,122 +3,63 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/checkin.yml']
+    paths: ['.github/workflows/checkin.yml', '.github/scripts/**', '.github/ISSUE_TEMPLATE/**', '.github/events.json']
+  # Bring the latest batch up to date during the trial and official dates (UTC).
   schedule:
-    - cron: '7 16 * * *'
+    - cron: '7,22,37,52 * 26-31 12 *'
+    - cron: '7,22,37,52 * * 1,2 *'
+    - cron: '7,22,37,52 * 1-11 3 *'
   issues:
-    types: [opened, edited, deleted, reopened, closed]
+    types: [opened, edited, deleted, transferred, labeled, unlabeled, closed, reopened]
   issue_comment:
     types: [created, edited, deleted]
+
 permissions:
   contents: write
   issues: read
-concurrency: pqc-attendance
+
 jobs:
   report:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issue_comment' ||
+       (!github.event.issue.pull_request &&
+        (github.event.action != 'created' || github.event.comment.user.id == github.event.issue.user.id) &&
+        (startsWith(github.event.issue.title, '【学习档案】') || startsWith(github.event.issue.title, '【测试档案】')))) &&
+      (github.event_name != 'issues' || contains(fromJSON('["edited","deleted","transferred"]'), github.event.action) ||
+       startsWith(github.event.issue.title, '【心愿】') ||
+       (github.event.action == 'opened' &&
+        (startsWith(github.event.issue.title, '【学习档案】') || startsWith(github.event.issue.title, '【测试档案】'))))
+    concurrency:
+      group: pqc-attendance
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - name: Build attendance from public study journals
+      - name: Group bursts of comments into a single public update
+        id: gate
+        run: python3 .github/scripts/batch.py
+      - name: Test counting and rendering rules
+        if: steps.gate.outputs.run == 'true'
+        run: python3 -m unittest discover -s .github/scripts
+      - name: Rebuild journals, community pages and calendar
+        if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          START: '2027-01-10'
-          END: '2027-03-10'
-        shell: python
-        run: |
-          import csv, json, os, subprocess
-          from datetime import date, datetime, timedelta
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-
-          zone = ZoneInfo('Asia/Shanghai')
-          today = datetime.now(zone).date()
-          start, end = (date.fromisoformat(os.environ[k]) for k in ('START','END'))
-          repo = os.environ['GITHUB_REPOSITORY']
-          root = 'https://github.com/' + repo
-
-          def fetch(path):
-              cmd = ['gh','api','--paginate','--slurp','repos/'+repo+'/issues'+path]
-              for page in json.loads(subprocess.check_output(cmd)):
-                  yield from page
-
-          issues = list(fetch('?state=all&sort=created&direction=asc&per_page=100'))
-          comments = list(fetch('/comments?per_page=100&sort=created&direction=asc'))
-
-          def report(start, end, prefix, heading, board, csv_name, guide):
-              days = [start + timedelta(days=i) for i in range((end-start).days+1)]
-              assert days
-              journals, authors, records = {}, {}, {}
-              for issue in issues:
-                  user = issue.get('user') or {}
-                  if 'pull_request' in issue or user.get('type') != 'User':
-                      continue
-                  if not issue['title'].strip().startswith(prefix):
-                      continue
-                  uid, num = user['id'], issue['number']
-                  journals[num] = uid
-                  authors.setdefault(uid, (user['login'], num))
-                  records.setdefault(uid, {})
-
-              for c in comments:
-                  num = int(c['issue_url'].split('/')[-1])
-                  uid = journals.get(num)
-                  if uid is None or (c.get('user') or {}).get('id') != uid:
-                      continue
-                  body = (c.get('body') or '').strip().splitlines()
-                  if not body or body[0].strip() != '# 打卡':
-                      continue
-                  day = datetime.fromisoformat(c['created_at'].replace('Z','+00:00')).astimezone(zone).date()
-                  if start <= day <= min(today,end):
-                      records[uid][day] = f"{root}/issues/{num}#issuecomment-{c['id']}"
-
-              users = sorted(authors, key=lambda u: authors[u][0].lower())
-              def count(d):
-                  return sum(d in records[u] for u in users)
-              def cell(u,d):
-                  if d in records[u]:
-                      return f'[✅]({records[u][d]})'
-                  return '❌' if d < today else '⬜' if d == today else '—'
-              def row(items):
-                  return '| ' + ' | '.join(map(str,items)) + ' |'
-
-              status = '尚未开始' if today < start else '已结束' if today > end else f'{today} 已打卡 {count(today)} 人'
-              out = [heading, '', f'{start} 至 {end} · 北京时间 · {status}', '',
-                     f'学习档案 **{len(users)}** 人 · [打卡指南](README.md) · [下载统计表]({csv_name})', '',
-                     '✅ 点击查看笔记　❌ 已过期未打卡　⬜ 今日待打卡　— 未开始', '',
-                     guide]
-              for i in range(0,len(days),7):
-                  week = days[i:i+7]
-                  out += ['', f'## 第 {i//7+1} 周', '', row(['学员']+[d.strftime('%m/%d') for d in week]+['本周','总计']), row(['---']*(len(week)+3))]
-                  for u in users:
-                      login, num = authors[u]
-                      out.append(row([f'[{login}]({root}/issues/{num})']+[cell(u,d) for d in week]+[sum(d in records[u] for d in week),len(records[u])]))
-                  out.append(row(['人数']+[count(d) if d <= today else '—' for d in week]+['','']))
-              Path(board).write_text('\n'.join(out)+'\n')
-              with open(csv_name,'w',encoding='utf-8-sig',newline='') as f:
-                  writer = csv.writer(f,lineterminator='\n')
-                  writer.writerow(['GitHub',*days,'累计天数'])
-                  for u in users:
-                      writer.writerow([authors[u][0],*[1 if d in records[u] else 0 if d < today else '' for d in days],len(records[u])])
-
-          report(start, end, '【学习档案】', '# PQC 共学 · 每日打卡',
-                 'CHECKIN.md', 'attendance.csv', '')
-          if today < start:
-              guide = ('[创建测试档案](https://github.com/Genesis-Kaitian/PQC-Study/issues/new?template=test.yml) · [正式看板](CHECKIN.md)'
-                       '\n\n在自己的【测试档案】下新增评论，首行单独写 `# 打卡` 即可打卡。笔记选填，字数不限。测试记录公开，仅计入本表。')
-          else:
-              guide = '测试已结束，请使用【学习档案】打卡。 [进入正式看板](CHECKIN.md)'
-          report(date(2026, 12, 27), start - timedelta(days=1), '【测试档案】',
-                 '# PQC 共学 · 测试模式', 'TEST-CHECKIN.md', 'test-attendance.csv', guide)
+        run: python3 .github/scripts/checkin.py
       - name: Publish changed reports
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add CHECKIN.md attendance.csv TEST-CHECKIN.md test-attendance.csv
+          git add CHECKIN.md attendance.csv TEST-CHECKIN.md test-attendance.csv NOTES.md reports/
           git diff --cached --quiet && exit 0
-          git commit -m '更新 PQC 每日打卡统计'
-          git pull --rebase origin main
+          git commit -m '更新 PQC 共学记录与社区页面'
+          git fetch origin main
+          git rebase FETCH_HEAD
           git push origin HEAD:main

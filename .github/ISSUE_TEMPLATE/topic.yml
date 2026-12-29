@@ -1,0 +1,15 @@
+name: 话题交流
+description: 开启一个公共话题，或在活动帖里继续聊。
+title: "【交流】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请在标题的【交流】后面写上话题。日常打卡请回到自己的学习档案。
+  - type: textarea
+    id: topic
+    attributes:
+      label: 想和大家聊什么
+      description: 写下一个想法，或者邀请大家分享自己的经历。请勿发布私人信息。
+    validations:
+      required: true
