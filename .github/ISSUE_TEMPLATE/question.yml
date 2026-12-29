@@ -1,0 +1,19 @@
+name: 学习提问
+description: 把具体问题和尝试过的方法放在一起，方便大家回应。
+title: "【提问】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请在标题的【提问】后补上问题。解决后，把答案或资料留在原帖再关闭，方便其他人查找。
+  - type: textarea
+    id: question
+    attributes:
+      label: 我想弄清楚的问题
+      placeholder: 读到哪里遇到了疑问？可以附上资料的链接与段落。
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: 我目前的理解（选填）

@@ -1,59 +1,21 @@
-name: PQC 个人学习档案
-description: 完成 Luma 报名后，每人建档一次。每天在同一个 Issue 下评论打卡。
-title: "【学习档案】你的昵称"
+name: 建立个人学习档案（每人一次）
+description: 已经有档案的同学请回到原帖评论。正式期内用此表建档即完成首次打卡。
+title: "【学习档案】我的 PQC 学习记录"
 body:
   - type: markdown
     attributes:
       value: |
-        请先[在 Luma 报名](https://luma.com/qiw3rviw)。将标题中的「你的昵称」换成自己的昵称，保留 **【学习档案】** 前缀。
-        档案和评论均公开，请勿填写手机号、邮箱或报名凭证。
-  - type: input
-    id: nickname
+        [先查看我是否已经建过档](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me%20in%3Atitle%20%22%E5%AD%A6%E4%B9%A0%E6%A1%A3%E6%A1%88%22) · [Luma 报名](https://luma.com/qiw3rviw)
+
+        **标题和正文都已填好，直接点 Create。** 也可把标题后半段换成昵称，请保留【学习档案】。
+        正式期为北京时间 2027 年 1 月 10 日至 3 月 10 日。开营前建档只占位，首日再来评论。
+        收藏创建好的帖子，以后每天在底部评论「打卡」即可。档案、评论公开，请勿填写私人资料。
+        公开页面会显示用户名、日期、互动统计、原文链接和自选标题。公开收藏默认关闭，旧版 Git 历史可能保留这些记录。
+  - type: textarea
+    id: first
     attributes:
-      label: 昵称
-      placeholder: 大家怎么称呼你？
+      label: 首次打卡
+      description: 想写笔记可以在「打卡」下方另起一行。正式期内的笔记会在广场展示原文链接。
+      value: 打卡
     validations:
       required: true
-  - type: textarea
-    id: intro
-    attributes:
-      label: 个人简介（选填）
-      placeholder: 介绍一下你最近在做什么，或对哪些话题感兴趣。
-  - type: input
-    id: social
-    attributes:
-      label: X / Twitter（选填）
-      placeholder: https://x.com/username
-  - type: textarea
-    id: goals
-    attributes:
-      label: 学习目标
-      description: 为什么参加这次 PQC 共学？结营时希望学会什么？
-      placeholder: 例如，我想了解以太坊如何迁移到后量子签名，并整理一篇入门笔记。
-    validations:
-      required: true
-  - type: checkboxes
-    id: background
-    attributes:
-      label: 知识背景（可多选）
-      options:
-        - label: 零基础
-        - label: 数学
-        - label: 密码学
-        - label: 区块链 / Ethereum
-        - label: 软件开发
-        - label: 网络安全
-        - label: 量子计算
-        - label: 其他
-  - type: textarea
-    id: guide
-    attributes:
-      label: 每日打卡说明
-      description: 下方说明已填好，请直接保留。提交后收藏这个 Issue。
-      value: |
-        每天在本 Issue 下方点击 **Add a comment** 新增评论。编辑档案正文不会计入打卡。
-
-        第一行单独写 `# 打卡` 即可。下一行可写笔记、贴图片或链接，字数不限。
-        当天补充内容可编辑当天评论。系统按北京时间（UTC+8）和评论首次发布时间统计，每天计一次。
-
-        [查看打卡记录](https://github.com/Genesis-Kaitian/PQC-Study/blob/main/CHECKIN.md)

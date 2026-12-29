@@ -1,59 +1,18 @@
-name: PQC 测试档案（仅限开营前测试）
-description: 仅用于测试，统计截至北京时间 2027 年 1 月 9 日。不会计入正式打卡。
-title: "【测试档案】你的昵称"
+name: 开营前体验（2027 年 1 月 9 日截止）
+description: 测试记录公开，单独统计，不计入正式打卡。
+title: "【测试档案】我的 PQC 体验记录"
 body:
   - type: markdown
     attributes:
       value: |
-        **测试模式** · 无需报名，可用模拟资料。将标题中的「你的昵称」换成自己的昵称，保留 **【测试档案】** 前缀。
-        档案和评论均公开，请勿填写手机号、邮箱或报名凭证。
-  - type: input
-    id: nickname
+        [已有测试帖，回去评论](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me%20in%3Atitle%20%22%E6%B5%8B%E8%AF%95%E6%A1%A3%E6%A1%88%22) · [回到正式入口](https://github.com/Genesis-Kaitian/PQC-Study)
+
+        直接提交即可体验。以后在同一测试帖下评论「打卡」。测试到北京时间 2027 年 1 月 9 日结束，测试内容公开，请勿填写隐私信息。
+  - type: textarea
+    id: first
     attributes:
-      label: 昵称
-      placeholder: 大家怎么称呼你？
+      label: 首次打卡
+      description: 在「打卡」下方可以另起一行练习写笔记。
+      value: 打卡
     validations:
       required: true
-  - type: textarea
-    id: intro
-    attributes:
-      label: 个人简介（选填）
-      placeholder: 介绍一下你最近在做什么，或对哪些话题感兴趣。
-  - type: input
-    id: social
-    attributes:
-      label: X / Twitter（选填）
-      placeholder: https://x.com/username
-  - type: textarea
-    id: goals
-    attributes:
-      label: 学习目标
-      description: 为什么参加这次 PQC 共学？结营时希望学会什么？
-      placeholder: 例如，我想了解以太坊如何迁移到后量子签名，并整理一篇入门笔记。
-    validations:
-      required: true
-  - type: checkboxes
-    id: background
-    attributes:
-      label: 知识背景（可多选）
-      options:
-        - label: 零基础
-        - label: 数学
-        - label: 密码学
-        - label: 区块链 / Ethereum
-        - label: 软件开发
-        - label: 网络安全
-        - label: 量子计算
-        - label: 其他
-  - type: textarea
-    id: guide
-    attributes:
-      label: 每日打卡说明
-      description: 下方说明已填好，请直接保留。提交后收藏这个 Issue。
-      value: |
-        每天在本 Issue 下方点击 **Add a comment** 新增评论。编辑档案正文不会计入打卡。
-
-        第一行单独写 `# 打卡` 即可。下一行可写笔记、贴图片或链接，字数不限。
-        当天补充内容可编辑当天评论。系统按北京时间（UTC+8）和评论首次发布时间统计，每天计一次。
-
-        [查看测试记录](https://github.com/Genesis-Kaitian/PQC-Study/blob/main/TEST-CHECKIN.md)

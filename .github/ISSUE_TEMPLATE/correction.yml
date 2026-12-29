@@ -1,0 +1,17 @@
+name: 资料勘误
+description: 报告错字、失效链接或需要核实的内容。
+title: "【勘误】"
+body:
+  - type: input
+    id: where
+    attributes:
+      label: 资料链接或位置
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 哪里需要修改
+      description: 可附上建议写法或参考来源，请勿贴出私人资料。
+    validations:
+      required: true

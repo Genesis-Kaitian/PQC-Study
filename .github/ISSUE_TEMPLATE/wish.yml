@@ -1,0 +1,17 @@
+name: 社区愿望清单
+description: 提议一场活动或改进共学体验。也可以给已有建议点 👍。
+title: "【心愿】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [先看看有没有类似的心愿](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20in%3Atitle%20%22%E5%BF%83%E6%84%BF%22)。在标题后面写一句简短的提议。
+        愿望清单会公开收录短标题、进度和原帖链接，Git 历史可能保留这些记录。标题请勿包含私人信息。
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 我希望共学中多一件什么事
+      description: 可以说说它能帮到谁。请勿公开个人联系方式和报名信息。
+      placeholder: 比如我想参加一场新同学也能听懂的线上交流。
+    validations:
+      required: true
