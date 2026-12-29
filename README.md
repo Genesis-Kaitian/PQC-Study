@@ -35,7 +35,7 @@
 
 - 也认 `✅`、`#打卡` 和旧写法 `# 打卡`。只认自己在本人档案里的打卡。正式期内每天最多算一次，多篇笔记都会保留。
 - 补充或改错请编辑原评论。日期按首次发布的北京时间计算。删除原文、去掉打卡标记后，下轮会重算。
-- 帖子发出就已经保存。个人主页、广场和看板由 [GitHub Actions](https://github.com/Genesis-Kaitian/PQC-Study/actions/workflows/checkin.yml) 分批更新。调度可能延迟，无需重复打卡。
+- 帖子发出就已经保存。个人主页、广场和看板由 [GitHub Actions](https://github.com/Genesis-Kaitian/PQC-Study/actions/workflows/checkin.yml) 自动更新。每次打卡都会触发统计，多人同时打卡时会合并排队中的任务。页面可能稍后刷新，无需重复打卡。
 - 评论、收藏和互动完全自愿，均不会增加打卡天数。给同学的笔记点 🚀 可以推荐给大家，点 ❤️ 可以在[自行开启后](reports/community/me.md)收进公开收藏。
 - 标题最多 36 字，支持中英文、数字和常用标点。没写标题也会收录原文链接。
 
