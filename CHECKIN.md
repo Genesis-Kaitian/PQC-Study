@@ -4,7 +4,7 @@
 
 [今天打卡](https://github.com/Genesis-Kaitian/PQC-Study/issues?q=is%3Aissue%20author%3A%40me%20in%3Atitle%20%22%E5%AD%A6%E4%B9%A0%E6%A1%A3%E6%A1%88%22)　·　[个人主页](reports/people/README.md)　·　[笔记广场](NOTES.md)　·　[第一次参加](README.md)
 
-建档 **1** 人　·　已参与 **0** 人　·　累计 **0** 人次　·　笔记 **0** 篇
+建档 **2** 人　·　已参与 **0** 人　·　累计 **0** 人次　·　笔记 **0** 篇
 
 [下载统计表](attendance.csv)　·　每人每天最多计一次，点击 ✅ 可查看对应原帖。
 
